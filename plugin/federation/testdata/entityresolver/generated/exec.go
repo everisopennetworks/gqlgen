@@ -135,7 +135,7 @@ type ComplexityRoot struct {
 		Hello func(childComplexity int) int
 	}
 
-	_Service struct {
+	federation__Service struct {
 		SDL func(childComplexity int) int
 	}
 }
@@ -574,12 +574,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.WorldWithMultipleKeys.Hello(childComplexity), true
 
-	case "_Service.sdl":
-		if e.ComplexityRoot._Service.SDL == nil {
+	case "federation__Service.sdl":
+		if e.ComplexityRoot.federation__Service.SDL == nil {
 			break
 		}
 
-		return e.ComplexityRoot._Service.SDL(childComplexity), true
+		return e.ComplexityRoot.federation__Service.SDL(childComplexity), true
 
 	}
 	return 0, false
@@ -784,13 +784,13 @@ type Entity {
 	findWorldWithMultipleKeysByBar(bar: Int!,): WorldWithMultipleKeys!
 }
 
-type _Service {
+type federation__Service {
   sdl: String
 }
 
 extend type Query {
   _entities(representations: [_Any!]!): [_Entity]!
-  _service: _Service!
+  _service: federation__Service!
 }
 `, BuiltIn: true},
 }
@@ -957,7 +957,7 @@ func (ec *executionContext) childFields__Service(ctx context.Context, field grap
 	case "sdl":
 		return ec.fieldContext__Service_sdl(ctx, field)
 	}
-	return nil, fmt.Errorf("no field named %q was found under type _Service", field.Name)
+	return nil, fmt.Errorf("no field named %q was found under type federation__Service", field.Name)
 }
 
 func (ec *executionContext) childFields___Directive(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -3052,7 +3052,7 @@ func (ec *executionContext) __Service_sdl(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext__Service_sdl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("_Service", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("federation__Service", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -5474,7 +5474,7 @@ func (ec *executionContext) _WorldWithMultipleKeys(ctx context.Context, sel ast.
 	return out
 }
 
-var _ServiceImplementors = []string{"_Service"}
+var _ServiceImplementors = []string{"federation__Service"}
 
 func (ec *executionContext) __Service(ctx context.Context, sel ast.SelectionSet, obj *fedruntime.Service) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, _ServiceImplementors)
@@ -5484,7 +5484,7 @@ func (ec *executionContext) __Service(ctx context.Context, sel ast.SelectionSet,
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("_Service")
+			out.Values[i] = graphql.MarshalString("federation__Service")
 		case "sdl":
 			out.Values[i] = ec.__Service_sdl(ctx, field, obj)
 		default:

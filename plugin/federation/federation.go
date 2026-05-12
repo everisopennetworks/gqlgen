@@ -251,7 +251,7 @@ type Entity {
 		blocks = append(blocks, resolversSDL)
 	}
 
-	_serviceTypeDef := `type _Service {
+	_serviceTypeDef := `type federation__Service {
   sdl: String
 }`
 	blocks = append(blocks, _serviceTypeDef)
@@ -265,7 +265,7 @@ type Entity {
 `
 	}
 	// _service field is required in any case
-	additionalQueryFields += `  _service: _Service!`
+	additionalQueryFields += `  _service: federation__Service!`
 
 	extendTypeQueryDef := `extend type ` + schema.Query.Name + ` {
 ` + additionalQueryFields + `
