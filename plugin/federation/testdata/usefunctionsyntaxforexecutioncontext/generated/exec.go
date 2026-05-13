@@ -2757,8 +2757,8 @@ func _Query__service(ctx context.Context, ec *executionContext, field graphql.Co
 			return ec.__resolve__service(ctx)
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v fedruntime.Service) graphql.Marshaler {
-			return marshalN_Service2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐService(ctx, ec, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v fedruntime.FederatedService) graphql.Marshaler {
+			return marshalN_Service2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx, ec, selections, v)
 		},
 		true,
 		true,
@@ -3032,7 +3032,7 @@ func fieldContext_WorldWithMultipleKeys_hello(_ context.Context, ec *executionCo
 	return fc, nil
 }
 
-func __Service_sdl(ctx context.Context, ec *executionContext, field graphql.CollectedField, obj *fedruntime.Service) (ret graphql.Marshaler) {
+func __Service_sdl(ctx context.Context, ec *executionContext, field graphql.CollectedField, obj *fedruntime.FederatedService) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
@@ -5476,7 +5476,7 @@ func _WorldWithMultipleKeys(ctx context.Context, ec *executionContext, sel ast.S
 
 var _ServiceImplementors = []string{"_Service"}
 
-func __Service(ctx context.Context, ec *executionContext, sel ast.SelectionSet, obj *fedruntime.Service) graphql.Marshaler {
+func __Service(ctx context.Context, ec *executionContext, sel ast.SelectionSet, obj *fedruntime.FederatedService) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, _ServiceImplementors)
 
 	out := graphql.NewFieldSet(fields)
@@ -6172,7 +6172,7 @@ func marshalN_FieldSet2string(ctx context.Context, ec *executionContext, sel ast
 	return res
 }
 
-func marshalN_Service2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐService(ctx context.Context, ec *executionContext, sel ast.SelectionSet, v fedruntime.Service) graphql.Marshaler {
+func marshalN_Service2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx context.Context, ec *executionContext, sel ast.SelectionSet, v fedruntime.FederatedService) graphql.Marshaler {
 	return __Service(ctx, ec, sel, &v)
 }
 

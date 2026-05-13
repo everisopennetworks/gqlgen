@@ -18,9 +18,9 @@ var (
 	ErrTypeNotFound = errors.New("type not found")
 )
 
-func (ec *executionContext) __resolve__service(ctx context.Context) (fedruntime.Service, error) {
+func (ec *executionContext) __resolve__service(ctx context.Context) (fedruntime.FederatedService, error) {
 	if ec.DisableIntrospection {
-		return fedruntime.Service{}, errors.New("federated introspection disabled")
+		return fedruntime.FederatedService{}, errors.New("federated introspection disabled")
 	}
 
 	var sdl []string
@@ -32,7 +32,7 @@ func (ec *executionContext) __resolve__service(ctx context.Context) (fedruntime.
 		sdl = append(sdl, src.Input)
 	}
 
-	return fedruntime.Service{
+	return fedruntime.FederatedService{
 		SDL: strings.Join(sdl, "\n"),
 	}, nil
 }

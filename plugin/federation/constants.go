@@ -125,7 +125,7 @@ const federationVersion2Schema = `
 var builtins = config.TypeMap{
 	"_Service": {
 		Model: config.StringList{
-			"github.com/99designs/gqlgen/plugin/federation/fedruntime.Service",
+			"github.com/99designs/gqlgen/plugin/federation/fedruntime.FederatedService",
 		},
 	},
 	"_Entity": {

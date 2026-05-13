@@ -5,10 +5,10 @@ import (
 	"fmt"
 )
 
-// Service is the service object that the
-// generated.go file will return for the _service
+// FederatedService is the federatedService object that the
+// generated.go file will return for the _federatedService
 // query
-type Service struct {
+type FederatedService struct {
 	SDL string `json:"sdl"`
 }
 
