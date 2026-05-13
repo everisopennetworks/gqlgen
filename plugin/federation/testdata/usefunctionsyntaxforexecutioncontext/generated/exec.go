@@ -30,6 +30,7 @@ type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 
 type ResolverRoot interface {
 	Entity() EntityResolver
+	Query() QueryResolver
 }
 
 type DirectiveRoot struct {
@@ -52,6 +53,10 @@ type ComplexityRoot struct {
 		FindWorldNameByName                        func(childComplexity int, name string) int
 		FindWorldWithMultipleKeysByBar             func(childComplexity int, bar int) int
 		FindWorldWithMultipleKeysByHelloNameAndFoo func(childComplexity int, helloName string, foo string) int
+	}
+
+	FederatedService struct {
+		SDL func(childComplexity int) int
 	}
 
 	Hello struct {
@@ -115,7 +120,7 @@ type ComplexityRoot struct {
 	}
 
 	Query struct {
-		__resolve__service func(childComplexity int) int
+		FederatedService   func(childComplexity int) int
 		__resolve_entities func(childComplexity int, representations []map[string]any) int
 	}
 
@@ -133,10 +138,6 @@ type ComplexityRoot struct {
 		Bar   func(childComplexity int) int
 		Foo   func(childComplexity int) int
 		Hello func(childComplexity int) int
-	}
-
-	_Service struct {
-		SDL func(childComplexity int) int
 	}
 }
 
@@ -156,6 +157,9 @@ type EntityResolver interface {
 	FindWorldNameByName(ctx context.Context, name string) (*model.WorldName, error)
 	FindWorldWithMultipleKeysByHelloNameAndFoo(ctx context.Context, helloName string, foo string) (*model.WorldWithMultipleKeys, error)
 	FindWorldWithMultipleKeysByBar(ctx context.Context, bar int) (*model.WorldWithMultipleKeys, error)
+}
+type QueryResolver interface {
+	FederatedService(ctx context.Context) (*fedruntime.FederatedService, error)
 }
 
 type executableSchema graphql.ExecutableSchemaState[ResolverRoot, DirectiveRoot, ComplexityRoot]
@@ -338,6 +342,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Entity.FindWorldWithMultipleKeysByHelloNameAndFoo(childComplexity, args["helloName"].(string), args["foo"].(string)), true
 
+	case "FederatedService.sdl":
+		if e.ComplexityRoot.FederatedService.SDL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FederatedService.SDL(childComplexity), true
+
 	case "Hello.name":
 		if e.ComplexityRoot.Hello.Name == nil {
 			break
@@ -511,12 +522,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.PlanetRequiresNested.World(childComplexity), true
 
-	case "Query._service":
-		if e.ComplexityRoot.Query.__resolve__service == nil {
+	case "Query.federatedService":
+		if e.ComplexityRoot.Query.FederatedService == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Query.__resolve__service(childComplexity), true
+		return e.ComplexityRoot.Query.FederatedService(childComplexity), true
+
 	case "Query._entities":
 		if e.ComplexityRoot.Query.__resolve_entities == nil {
 			break
@@ -573,13 +585,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.WorldWithMultipleKeys.Hello(childComplexity), true
-
-	case "_Service.sdl":
-		if e.ComplexityRoot._Service.SDL == nil {
-			break
-		}
-
-		return e.ComplexityRoot._Service.SDL(childComplexity), true
 
 	}
 	return 0, false
@@ -784,13 +789,13 @@ type Entity {
 	findWorldWithMultipleKeysByBar(bar: Int!,): WorldWithMultipleKeys!
 }
 
-type _Service {
+type FederatedService {
   sdl: String
 }
 
 extend type Query {
   _entities(representations: [_Any!]!): [_Entity]!
-  _service: _Service!
+  federatedService: FederatedService!
 }
 `, BuiltIn: true},
 }
@@ -799,6 +804,14 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // childFields_* functions provide shared child field context lookups.
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
+
+func childFields_FederatedService(ctx context.Context, ec *executionContext, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "sdl":
+		return fieldContext_FederatedService_sdl(ctx, ec, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type FederatedService", field.Name)
+}
 
 func childFields_Hello(ctx context.Context, ec *executionContext, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
@@ -950,14 +963,6 @@ func childFields_WorldWithMultipleKeys(ctx context.Context, ec *executionContext
 		return fieldContext_WorldWithMultipleKeys_hello(ctx, ec, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type WorldWithMultipleKeys", field.Name)
-}
-
-func childFields__Service(ctx context.Context, ec *executionContext, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "sdl":
-		return fieldContext__Service_sdl(ctx, ec, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type _Service", field.Name)
 }
 
 func childFields___Directive(ctx context.Context, ec *executionContext, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -2062,6 +2067,29 @@ func fieldContext_Entity_findWorldWithMultipleKeysByBar(ctx context.Context, ec 
 	return fc, nil
 }
 
+func _FederatedService_sdl(ctx context.Context, ec *executionContext, field graphql.CollectedField, obj *fedruntime.FederatedService) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return fieldContext_FederatedService_sdl(ctx, ec, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SDL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return marshalOString2string(ctx, ec, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func fieldContext_FederatedService_sdl(_ context.Context, ec *executionContext, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FederatedService", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
 func _Hello_name(ctx context.Context, ec *executionContext, field graphql.CollectedField, obj *model.Hello) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -2745,33 +2773,33 @@ func fieldContext_Query__entities(ctx context.Context, ec *executionContext, fie
 	return fc, nil
 }
 
-func _Query__service(ctx context.Context, ec *executionContext, field graphql.CollectedField) (ret graphql.Marshaler) {
+func _Query_federatedService(ctx context.Context, ec *executionContext, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return fieldContext_Query__service(ctx, ec, field)
+			return fieldContext_Query_federatedService(ctx, ec, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return ec.__resolve__service(ctx)
+			return ec.Resolvers.Query().FederatedService(ctx)
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v fedruntime.FederatedService) graphql.Marshaler {
-			return marshalN_Service2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx, ec, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *fedruntime.FederatedService) graphql.Marshaler {
+			return marshalNFederatedService2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx, ec, selections, v)
 		},
 		true,
 		true,
 	)
 }
-func fieldContext_Query__service(_ context.Context, ec *executionContext, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func fieldContext_Query_federatedService(_ context.Context, ec *executionContext, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Query",
 		Field:      field,
 		IsMethod:   true,
-		IsResolver: false,
+		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return childFields__Service(ctx, ec, field)
+			return childFields_FederatedService(ctx, ec, field)
 		},
 	}
 	return fc, nil
@@ -3030,29 +3058,6 @@ func fieldContext_WorldWithMultipleKeys_hello(_ context.Context, ec *executionCo
 		},
 	}
 	return fc, nil
-}
-
-func __Service_sdl(ctx context.Context, ec *executionContext, field graphql.CollectedField, obj *fedruntime.FederatedService) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return fieldContext__Service_sdl(ctx, ec, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.SDL, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return marshalOString2string(ctx, ec, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func fieldContext__Service_sdl(_ context.Context, ec *executionContext, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("_Service", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 func ___Directive_name(ctx context.Context, ec *executionContext, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -4740,6 +4745,42 @@ func _Entity(ctx context.Context, ec *executionContext, sel ast.SelectionSet) gr
 	return out
 }
 
+var federatedServiceImplementors = []string{"FederatedService"}
+
+func _FederatedService(ctx context.Context, ec *executionContext, sel ast.SelectionSet, obj *fedruntime.FederatedService) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, federatedServiceImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := make(map[string]*graphql.FieldSet)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("FederatedService")
+		case "sdl":
+			out.Values[i] = _FederatedService_sdl(ctx, ec, field, obj)
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
+
+	for label, dfs := range deferred {
+		ec.ProcessDeferredGroup(graphql.DeferredGroup{
+			Label:    label,
+			Path:     graphql.GetPath(ctx),
+			FieldSet: dfs,
+			Context:  ctx,
+		})
+	}
+
+	return out
+}
+
 var helloImplementors = []string{"Hello", "_Entity"}
 
 func _Hello(ctx context.Context, ec *executionContext, sel ast.SelectionSet, obj *model.Hello) graphql.Marshaler {
@@ -5290,7 +5331,7 @@ func _Query(ctx context.Context, ec *executionContext, sel ast.SelectionSet) gra
 			}
 
 			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
-		case "_service":
+		case "federatedService":
 			field := field
 
 			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
@@ -5299,7 +5340,7 @@ func _Query(ctx context.Context, ec *executionContext, sel ast.SelectionSet) gra
 						ec.Error(ctx, ec.Recover(ctx, r))
 					}
 				}()
-				res = _Query__service(ctx, ec, field)
+				res = _Query_federatedService(ctx, ec, field)
 				if res == graphql.Null {
 					atomic.AddUint32(&fs.Invalids, 1)
 				}
@@ -5451,42 +5492,6 @@ func _WorldWithMultipleKeys(ctx context.Context, ec *executionContext, sel ast.S
 			}
 		case "hello":
 			out.Values[i] = _WorldWithMultipleKeys_hello(ctx, ec, field, obj)
-		default:
-			panic("unknown field " + strconv.Quote(field.Name))
-		}
-	}
-	out.Dispatch(ctx)
-	if out.Invalids > 0 {
-		return graphql.Null
-	}
-
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferred), math.MaxInt32)))
-
-	for label, dfs := range deferred {
-		ec.ProcessDeferredGroup(graphql.DeferredGroup{
-			Label:    label,
-			Path:     graphql.GetPath(ctx),
-			FieldSet: dfs,
-			Context:  ctx,
-		})
-	}
-
-	return out
-}
-
-var _ServiceImplementors = []string{"_Service"}
-
-func __Service(ctx context.Context, ec *executionContext, sel ast.SelectionSet, obj *fedruntime.FederatedService) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, _ServiceImplementors)
-
-	out := graphql.NewFieldSet(fields)
-	deferred := make(map[string]*graphql.FieldSet)
-	for i, field := range fields {
-		switch field.Name {
-		case "__typename":
-			out.Values[i] = graphql.MarshalString("_Service")
-		case "sdl":
-			out.Values[i] = __Service_sdl(ctx, ec, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -5861,6 +5866,20 @@ func marshalNBoolean2bool(ctx context.Context, ec *executionContext, sel ast.Sel
 	return res
 }
 
+func marshalNFederatedService2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx context.Context, ec *executionContext, sel ast.SelectionSet, v fedruntime.FederatedService) graphql.Marshaler {
+	return _FederatedService(ctx, ec, sel, &v)
+}
+
+func marshalNFederatedService2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx context.Context, ec *executionContext, sel ast.SelectionSet, v *fedruntime.FederatedService) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return _FederatedService(ctx, ec, sel, v)
+}
+
 func marshalNHello2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋtestdataᚋusefunctionsyntaxforexecutioncontextᚋgeneratedᚋmodelᚐHello(ctx context.Context, ec *executionContext, sel ast.SelectionSet, v model.Hello) graphql.Marshaler {
 	return _Hello(ctx, ec, sel, &v)
 }
@@ -6170,10 +6189,6 @@ func marshalN_FieldSet2string(ctx context.Context, ec *executionContext, sel ast
 		}
 	}
 	return res
-}
-
-func marshalN_Service2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx context.Context, ec *executionContext, sel ast.SelectionSet, v fedruntime.FederatedService) graphql.Marshaler {
-	return __Service(ctx, ec, sel, &v)
 }
 
 func marshalN__Directive2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐDirective(ctx context.Context, ec *executionContext, sel ast.SelectionSet, v introspection.Directive) graphql.Marshaler {

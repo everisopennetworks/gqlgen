@@ -28,13 +28,13 @@ import (
 
 // region    **************************** field.gotpl *****************************
 
-func (ec *executionContext) __Service_sdl(ctx context.Context, field graphql.CollectedField, obj *fedruntime.Service) (ret graphql.Marshaler) {
+func (ec *executionContext) _FederatedService_sdl(ctx context.Context, field graphql.CollectedField, obj *fedruntime.FederatedService) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext__Service_sdl(ctx, field)
+			return ec.fieldContext_FederatedService_sdl(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
 			return obj.SDL, nil
@@ -47,8 +47,8 @@ func (ec *executionContext) __Service_sdl(ctx context.Context, field graphql.Col
 		false,
 	)
 }
-func (ec *executionContext) fieldContext__Service_sdl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("_Service", field, false, false, errors.New("field of type String does not have child fields"))
+func (ec *executionContext) fieldContext_FederatedService_sdl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("FederatedService", field, false, false, errors.New("field of type String does not have child fields"))
 }
 
 // endregion **************************** field.gotpl *****************************
@@ -63,19 +63,19 @@ func (ec *executionContext) fieldContext__Service_sdl(_ context.Context, field g
 
 // region    **************************** object.gotpl ****************************
 
-var _ServiceImplementors = []string{"_Service"}
+var federatedServiceImplementors = []string{"FederatedService"}
 
-func (ec *executionContext) __Service(ctx context.Context, sel ast.SelectionSet, obj *fedruntime.Service) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, _ServiceImplementors)
+func (ec *executionContext) _FederatedService(ctx context.Context, sel ast.SelectionSet, obj *fedruntime.FederatedService) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, federatedServiceImplementors)
 
 	out := graphql.NewFieldSet(fields)
 	deferred := make(map[string]*graphql.FieldSet)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("_Service")
+			out.Values[i] = graphql.MarshalString("FederatedService")
 		case "sdl":
-			out.Values[i] = ec.__Service_sdl(ctx, field, obj)
+			out.Values[i] = ec._FederatedService_sdl(ctx, field, obj)
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -103,8 +103,18 @@ func (ec *executionContext) __Service(ctx context.Context, sel ast.SelectionSet,
 
 // region    ***************************** type.gotpl *****************************
 
-func (ec *executionContext) marshalN_Service2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐService(ctx context.Context, sel ast.SelectionSet, v fedruntime.Service) graphql.Marshaler {
-	return ec.__Service(ctx, sel, &v)
+func (ec *executionContext) marshalNFederatedService2githubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx context.Context, sel ast.SelectionSet, v fedruntime.FederatedService) graphql.Marshaler {
+	return ec._FederatedService(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNFederatedService2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋpluginᚋfederationᚋfedruntimeᚐFederatedService(ctx context.Context, sel ast.SelectionSet, v *fedruntime.FederatedService) graphql.Marshaler {
+	if v == nil {
+		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
+			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
+		}
+		return graphql.Null
+	}
+	return ec._FederatedService(ctx, sel, v)
 }
 
 // endregion ***************************** type.gotpl *****************************

@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/99designs/gqlgen/plugin/federation/fedruntime"
 	computedrequires "github.com/99designs/gqlgen/plugin/federation/testdata/computedrequires/generated"
 	model "github.com/99designs/gqlgen/plugin/federation/testdata/computedrequires/generated/models"
 )
@@ -181,6 +182,11 @@ func (r *entityResolver) FindWorldWithMultipleKeysByBar(ctx context.Context, bar
 	return &model.WorldWithMultipleKeys{
 		Bar: bar,
 	}, nil
+}
+
+// FederatedService is the resolver for the federatedService field.
+func (r *queryResolver) FederatedService(ctx context.Context) (*fedruntime.FederatedService, error) {
+	panic(fmt.Errorf("not implemented: FederatedService - federatedService"))
 }
 
 // Entity returns computedrequires.EntityResolver implementation.

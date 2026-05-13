@@ -7,8 +7,10 @@ package graph
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/99designs/gqlgen/_examples/federation/products/graph/model"
+	"github.com/99designs/gqlgen/plugin/federation/fedruntime"
 )
 
 // FindManufacturerByID is the resolver for the findManufacturerByID field.
@@ -37,6 +39,11 @@ func (r *entityResolver) FindProductByUpc(ctx context.Context, upc string) (*mod
 		}
 	}
 	return nil, nil
+}
+
+// FederatedService is the resolver for the federatedService field.
+func (r *queryResolver) FederatedService(ctx context.Context) (*fedruntime.FederatedService, error) {
+	panic(fmt.Errorf("not implemented: FederatedService - federatedService"))
 }
 
 // Entity returns EntityResolver implementation.

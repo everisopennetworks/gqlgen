@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/99designs/gqlgen/plugin/federation/fedruntime"
 	"github.com/99designs/gqlgen/plugin/federation/testdata/usefunctionsyntaxforexecutioncontext/generated"
 	"github.com/99designs/gqlgen/plugin/federation/testdata/usefunctionsyntaxforexecutioncontext/generated/model"
 )
@@ -179,7 +180,16 @@ func (r *entityResolver) FindWorldWithMultipleKeysByBar(ctx context.Context, bar
 	}, nil
 }
 
+// FederatedService is the resolver for the federatedService field.
+func (r *queryResolver) FederatedService(ctx context.Context) (*fedruntime.FederatedService, error) {
+	panic(fmt.Errorf("not implemented: FederatedService - federatedService"))
+}
+
 // Entity returns generated.EntityResolver implementation.
 func (r *Resolver) Entity() generated.EntityResolver { return &entityResolver{r} }
 
+// Query returns generated.QueryResolver implementation.
+func (r *Resolver) Query() generated.QueryResolver { return &queryResolver{r} }
+
 type entityResolver struct{ *Resolver }
+type queryResolver struct{ *Resolver }

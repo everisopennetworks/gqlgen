@@ -251,10 +251,10 @@ type Entity {
 		blocks = append(blocks, resolversSDL)
 	}
 
-	_serviceTypeDef := `type _Service {
+	federatedServiceTypeDef := `type FederatedService {
   sdl: String
 }`
-	blocks = append(blocks, _serviceTypeDef)
+	blocks = append(blocks, federatedServiceTypeDef)
 
 	var additionalQueryFields string
 	// Quote from the Apollo Federation subgraph specification:
@@ -264,8 +264,8 @@ type Entity {
 		additionalQueryFields += `  _entities(representations: [_Any!]!): [_Entity]!
 `
 	}
-	// _service field is required in any case
-	additionalQueryFields += `  _service: _Service!`
+	// federatedService field is required in any case
+	additionalQueryFields += `  federatedService: FederatedService!`
 
 	extendTypeQueryDef := `extend type ` + schema.Query.Name + ` {
 ` + additionalQueryFields + `

@@ -7,8 +7,10 @@ package graph
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/99designs/gqlgen/_examples/federation/reviews/graph/model"
+	"github.com/99designs/gqlgen/plugin/federation/fedruntime"
 )
 
 // FindManyProductByManufacturerIDAndIDs is the resolver for the
@@ -35,7 +37,16 @@ func (r *entityResolver) FindUserByID(ctx context.Context, id string) (*model.Us
 	}, nil
 }
 
+// FederatedService is the resolver for the federatedService field.
+func (r *queryResolver) FederatedService(ctx context.Context) (*fedruntime.FederatedService, error) {
+	panic(fmt.Errorf("not implemented: FederatedService - federatedService"))
+}
+
 // Entity returns EntityResolver implementation.
 func (r *Resolver) Entity() EntityResolver { return &entityResolver{r} }
 
+// Query returns QueryResolver implementation.
+func (r *Resolver) Query() QueryResolver { return &queryResolver{r} }
+
 type entityResolver struct{ *Resolver }
+type queryResolver struct{ *Resolver }

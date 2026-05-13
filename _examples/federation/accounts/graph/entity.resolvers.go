@@ -7,8 +7,10 @@ package graph
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/99designs/gqlgen/_examples/federation/accounts/graph/model"
+	"github.com/99designs/gqlgen/plugin/federation/fedruntime"
 )
 
 // FindEmailHostByID is the resolver for the findEmailHostByID field.
@@ -28,6 +30,11 @@ func (r *entityResolver) FindUserByID(ctx context.Context, id string) (*model.Us
 		Username: name,
 		Email:    id + "@test.com",
 	}, nil
+}
+
+// FederatedService is the resolver for the federatedService field.
+func (r *queryResolver) FederatedService(ctx context.Context) (*fedruntime.FederatedService, error) {
+	panic(fmt.Errorf("not implemented: FederatedService - federatedService"))
 }
 
 // Entity returns EntityResolver implementation.

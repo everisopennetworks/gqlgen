@@ -336,10 +336,10 @@ func TestInjectSourceLate(t *testing.T) {
 		}
 		entityGraphqlGenerated = true
 		require.Contains(t, source.Input, "union _Entity")
-		require.Contains(t, source.Input, "type _Service {")
+		require.Contains(t, source.Input, "type FederatedService {")
 		require.Contains(t, source.Input, "extend type Query {")
 		require.Contains(t, source.Input, "_entities(representations: [_Any!]!): [_Entity]!")
-		require.Contains(t, source.Input, "_service: _Service!")
+		require.Contains(t, source.Input, "_service: FederatedService!")
 	}
 	require.True(t, entityGraphqlGenerated)
 
@@ -351,10 +351,10 @@ func TestInjectSourceLate(t *testing.T) {
 		}
 		entityGraphqlGenerated = true
 		require.NotContains(t, source.Input, "union _Entity")
-		require.Contains(t, source.Input, "type _Service {")
+		require.Contains(t, source.Input, "type FederatedService {")
 		require.Contains(t, source.Input, "extend type Query {")
 		require.NotContains(t, source.Input, "_entities(representations: [_Any!]!): [_Entity]!")
-		require.Contains(t, source.Input, "_service: _Service!")
+		require.Contains(t, source.Input, "_service: FederatedService!")
 	}
 	require.True(t, entityGraphqlGenerated)
 

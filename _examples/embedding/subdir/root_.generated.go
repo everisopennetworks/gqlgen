@@ -29,15 +29,15 @@ type DirectiveRoot struct {
 }
 
 type ComplexityRoot struct {
-	Query struct {
-		InSchemadir        func(childComplexity int) int
-		Parentdir          func(childComplexity int) int
-		Subdir             func(childComplexity int) int
-		__resolve__service func(childComplexity int) int
+	FederatedService struct {
+		SDL func(childComplexity int) int
 	}
 
-	_Service struct {
-		SDL func(childComplexity int) int
+	Query struct {
+		FederatedService func(childComplexity int) int
+		InSchemadir      func(childComplexity int) int
+		Parentdir        func(childComplexity int) int
+		Subdir           func(childComplexity int) int
 	}
 }
 
@@ -54,6 +54,20 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 	ec := newExecutionContext(nil, e, nil)
 	_ = ec
 	switch typeName + "." + field {
+
+	case "FederatedService.sdl":
+		if e.ComplexityRoot.FederatedService.SDL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.FederatedService.SDL(childComplexity), true
+
+	case "Query.federatedService":
+		if e.ComplexityRoot.Query.FederatedService == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.FederatedService(childComplexity), true
 
 	case "Query.inSchemadir":
 		if e.ComplexityRoot.Query.InSchemadir == nil {
@@ -75,20 +89,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Subdir(childComplexity), true
-
-	case "Query._service":
-		if e.ComplexityRoot.Query.__resolve__service == nil {
-			break
-		}
-
-		return e.ComplexityRoot.Query.__resolve__service(childComplexity), true
-
-	case "_Service.sdl":
-		if e.ComplexityRoot._Service.SDL == nil {
-			break
-		}
-
-		return e.ComplexityRoot._Service.SDL(childComplexity), true
 
 	}
 	return 0, false
@@ -184,12 +184,12 @@ var sources = []*ast.Source{
 	scalar _FieldSet
 `, BuiltIn: true},
 	{Name: "federation/entity.graphql", Input: `
-type _Service {
+type FederatedService {
   sdl: String
 }
 
 extend type Query {
-  _service: _Service!
+  federatedService: FederatedService!
 }
 `, BuiltIn: true},
 }
@@ -199,12 +199,12 @@ var parsedSchema = gqlparser.MustLoadSchema(sources...)
 // Each function is generated once per unique object type, deduplicating the
 // switch statements that were previously inlined in every fieldContext_* function.
 
-func (ec *executionContext) childFields__Service(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+func (ec *executionContext) childFields_FederatedService(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "sdl":
-		return ec.fieldContext__Service_sdl(ctx, field)
+		return ec.fieldContext_FederatedService_sdl(ctx, field)
 	}
-	return nil, fmt.Errorf("no field named %q was found under type _Service", field.Name)
+	return nil, fmt.Errorf("no field named %q was found under type FederatedService", field.Name)
 }
 
 func (ec *executionContext) childFields___Directive(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
